@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Page Reader",
+  "version": "0.5.0",
+  "description": "默认完整提取当前网页，本地预览并复制 Markdown，可选隐私保护。",
+  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage"],
+  "action": {
+    "default_title": "Page Reader · 本地网页快照",
+    "default_popup": "src/popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

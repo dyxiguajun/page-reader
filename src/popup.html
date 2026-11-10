@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN" data-surface="popup">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Page Reader</title>
+  <script src="surface.js"></script>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-mark" aria-hidden="true"><svg class="icon"><use href="vendor/lucide/sprite.svg#scan-text"/></svg></div>
+    <h1>Page Reader <span class="version">v0.5.0</span></h1>
+  </header>
+  <main class="workspace">
+    <section class="settings-card" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="sr-only">读取设置</h2>
+      <div class="settings-fields">
+        <div class="field">
+          <label for="scope" class="sr-only">读取范围</label>
+          <select id="scope"><option value="main">主要内容优先</option><option value="page">整个页面</option></select>
+        </div>
+        <div class="field">
+          <label for="mode" class="sr-only">内容模式</label>
+          <select id="mode"><option value="full">完整提取</option><option value="privacy">隐私保护</option></select>
+        </div>
+        <div class="field">
+          <label for="translation" class="sr-only">翻译处理</label>
+          <select id="translation"><option value="original">原文优先</option><option value="visible">页面所见（含译文）</option></select>
+        </div>
+      </div>
+      <fieldset id="privacy-options" class="privacy-options" hidden>
+        <legend>自动遮盖</legend>
+        <div class="privacy-rules">
+          <label><input id="email" type="checkbox" checked>邮箱</label>
+          <label><input id="personalId" type="checkbox" checked>个人编号</label>
+          <label><input id="phone" type="checkbox" checked>电话</label>
+          <label><input id="address" type="checkbox" checked>常见地址</label>
+        </div>
+        <button id="redact" class="text-button" disabled>再次脱敏</button>
+      </fieldset>
+      <div class="capture-area">
+        <button id="capture" disabled><svg class="icon" aria-hidden="true"><use href="vendor/lucide/sprite.svg#scan-text"/></svg><span id="capture-label">读取当前页面</span></button>
+        <button id="capture-copy" class="primary" disabled>读取并复制全部 Markdown</button>
+      </div>
+    </section>
+    <section class="editor-stack" aria-labelledby="preview-title">
+      <div class="editor-panel">
+        <div class="preview-heading">
+          <h2 id="preview-title"><label for="preview">Markdown</label></h2>
+          <button id="clear" class="text-button" disabled><svg class="icon" aria-hidden="true"><use href="vendor/lucide/sprite.svg#trash-2"/></svg>清空</button>
+        </div>
+        <div class="editor-body"><textarea id="preview" spellcheck="false"></textarea></div>
+        <div class="editor-meta"><span id="stats">0 字符 · 0 分片</span></div>
+      </div>
+      <div class="status-line"><span class="status-dot" aria-hidden="true"></span><span id="status" role="status" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="review-tools">
+        <details id="diagnostic-box"><summary><span>读取详情</span></summary><div id="diagnostics" class="diagnostics"></div></details>
+        <details id="warning-box" class="warning-box" hidden><summary><span id="warning-title">读取提示</span></summary><ul id="warnings"></ul></details>
+        <details id="link-box" hidden><summary><span id="link-title">链接审查</span></summary><p id="link-summary" class="detail-description"></p><ul id="links"></ul></details>
+      </div>
+      <div class="copy-bar" role="group" aria-label="复制 Markdown">
+        <button id="copy" disabled><svg class="icon" aria-hidden="true"><use href="vendor/lucide/sprite.svg#copy"/></svg>复制全部 Markdown</button>
+        <select id="chunk" aria-label="选择复制分片" disabled></select>
+        <button id="copy-chunk" disabled>复制所选分片</button>
+      </div>
+      <details id="chunk-check" class="chunk-check">
+        <summary><span>校验分片</span></summary>
+        <textarea id="parts" aria-label="粘贴所有已复制分片"></textarea>
+        <div class="verify-row"><button id="verify-parts">校验分片</button><span id="parts-result" role="status" aria-live="polite" aria-atomic="true"></span></div>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

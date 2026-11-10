@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sample product newsletter</title></head><body><main>
+<h1>Anonymous newsletter</h1><p>Sender: example.sender@workspace.example</p><p>Recipient: sample.user@workspace.example</p>
+<table role="presentation"><tr><td><h2>THIS WEEK</h2><p>Synthetic event · Oct 14 · Test Hall</p><div id="mail-links"></div><h2>NEXT WEEK</h2><p>Synthetic product event · Oct 21</p></td></tr></table>
+<p>Reply</p><p>Forward</p><p>Summarize this email</p><p>Visible password: SYNTHETIC_VISIBLE_PASSWORD</p>
+<script>
+  // Exactly 69 fabricated Safe Links; not any real newsletter dataset.
+  const targets = [
+    ...Array.from({ length: 15 }, (_, index) => `https://jobs.example/listings/Software-Engineering_SyntheticPublicJobIdentifier0123456789ABCD${index}`),
+    ...Array.from({ length: 6 }, (_, index) => `https://meet.example/j/9000000000${index}?pwd=SyntheticMeetingPass0123456789ABCD${index}&x=%252F#success`),
+    'http://library.example/resources/archive/SyntheticPublicResourceIdentifier0123456789ABCD/overview',
+    'https://events.example/collections/40000?page=1&per_page=25&collection_type=jobs',
+    'http://tools.example/request?organization-name=PROJECT-030&assignment-name=review-2',
+    'https://projects.example/workspaces/123456',
+    ...Array.from({ length: 44 }, (_, index) => `https://events.example.com/register?event=SYNTHETIC${index}&tag=A&tag=B&empty=`)
+  ];
+  for (const [index, target] of targets.entries()) {
+    const paragraph = document.createElement('p');
+    const anchor = document.createElement('a');
+    anchor.textContent = `Resource ${index + 1}`;
+    anchor.href = `https://nam04.safelinks.protection.outlook.com/?url=${encodeURIComponent(target)}&data=synthetic-wrapper-tracking`;
+    paragraph.append(anchor);
+    document.getElementById('mail-links').append(paragraph);
+  }
+</script>
+</main></body></html>
