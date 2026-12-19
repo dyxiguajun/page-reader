@@ -69,10 +69,26 @@ test('chunking is lossless for long paragraphs, tables and Unicode', () => {
   const text = '😀'.repeat(130) + '\n\n' + '| TASK-161 | 4 |\n'.repeat(200) + '末尾';
   const chunks = splitMarkdown(text, 101);
   assert.equal(chunks.join(''), text);
-  assert.ok(chunks.slice(1).every(chunk => chunk.length <= 101));
+  assert.ok(chunks.every(chunk => chunk.length <= 101));
   assert.ok(chunks.every(chunk => !/[\uD800-\uDBFF]$/.test(chunk)));
   assert.match(chunkForCopy(chunks, 0), /分片 1\//);
   assert.ok(chunkForCopy(chunks, chunks.length - 1).includes('末尾'));
+});
+
+test('long unspaced paragraphs split at grapheme boundaries and verify after copying', () => {
+  const text = '正文'.repeat(5999) + '👩‍👩‍👧‍👦' + '后文'.repeat(7000);
+  const chunks = splitMarkdown(text);
+  assert.equal(chunks.length, 3);
+  assert.ok(chunks.every(chunk => chunk.length <= 12000));
+  assert.ok(chunks.some(chunk => chunk.includes('👩‍👩‍👧‍👦')));
+  assert.equal(verifyParts(chunks.map((_, index) => chunkForCopy(chunks, index))).text, text);
+});
+
+test('a single long line of short words does not overflow the argument stack', () => {
+  const text = 'word '.repeat(200000);
+  const chunks = splitMarkdown(text);
+  assert.equal(chunks.join(''), text);
+  assert.ok(chunks.every(chunk => chunk.length <= 12000));
 });
 
 test('empty output yields no chunks and invalid limits fail clearly', () => {

@@ -1,16 +1,33 @@
 // Link and table rows are atomic; oversized rows stay intact and are reported.
 export function splitMarkdown(text, limit = 12000) {
   if (!Number.isInteger(limit) || limit < 100) throw new Error('Chunk limit must be an integer >= 100');
-  const units = [];
-  for (const line of String(text).match(/[^\n]*\n|[^\n]+$/g) || []) {
-    if (line.length <= limit || /^\s*\|/.test(line) || /\]\(|https?:\/\//.test(line)) units.push(line);
-    else units.push(...(line.match(/\S+\s*|\s+/g) || [line]));
-  }
   const chunks = [];
   let current = '';
-  for (const unit of units) {
+  const append = unit => {
     if (current && current.length + unit.length > limit) { chunks.push(current); current = ''; }
     current += unit;
+  };
+  let segmenter;
+  for (const [line] of String(text).matchAll(/[^\n]*\n|[^\n]+$/g)) {
+    if (line.length <= limit || /^\s*\|/.test(line) || /\]\(|https?:\/\//.test(line)) {
+      append(line);
+      continue;
+    }
+    for (const [word] of line.matchAll(/\S+\s*|\s+/g)) {
+      if (word.length <= limit) { append(word); continue; }
+      // Unspaced paragraphs may span many parts. Keep each grapheme intact,
+      // even if a single grapheme is itself longer than the limit.
+      segmenter ??= new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      const graphemes = segmenter.segment(word);
+      let start = 0;
+      while (start + limit < word.length) {
+        const { index, segment } = graphemes.containing(start + limit);
+        const end = index === start ? index + segment.length : index;
+        append(word.slice(start, end));
+        start = end;
+      }
+      if (start < word.length) append(word.slice(start));
+    }
   }
   if (current) chunks.push(current);
   return chunks;
