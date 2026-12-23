@@ -29,4 +29,4 @@ The extension reads rendered content. Browser settings pages, the extension stor
 
 在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，选中包含 `manifest.json` 的目录。打开目标网页后，可先读取并编辑预览，或用「读取并复制全部 Markdown」一步完成。默认完整提取；分享前可选择「隐私保护」并复核内容。
 
-[Development and tests](docs/DEVELOPMENT.md) · [Privacy and permissions](docs/SECURITY.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Changelog](docs/CHANGELOG.md)
+[Development and tests](docs/DEVELOPMENT.md) · [Privacy and permissions](docs/SECURITY.md) · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Changelog](docs/CHANGELOG.md)
