@@ -11,11 +11,13 @@ Page Reader is a local Chrome extension that turns the current web page into edi
 
 ## Install
 
-1. Download this repository as a ZIP and extract it. If you have a packaged release, use the extracted `page-reader` folder.
+1. Download and extract the [main branch ZIP](https://github.com/dyxiguajun/page-reader/archive/refs/heads/main.zip) or the [v0.5.0 release](https://github.com/dyxiguajun/page-reader/releases/tag/v0.5.0). For the release, use the `page-reader` folder inside `page-reader-0.5.0.zip`.
 2. Open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
 3. Select the folder containing `manifest.json`. Pin **Page Reader** from the extensions menu.
 
-To update an existing unpacked installation, update its files in place and click **Reload** in `chrome://extensions`. Reopen the toolbar popup and check the version. No build step is needed.
+Use `main` for very long paragraphs without spaces. It splits them without breaking combined characters or emoji. This fix came after the release, although both versions display **0.5.0**.
+
+To update an existing unpacked installation, update its files in place and click **Reload** in `chrome://extensions`. No build step is needed.
 
 ## Use
 
@@ -26,6 +28,8 @@ Open the page you want to read and wait for it to load. Choose a scope and click
 The extension reads rendered content. Browser settings pages, the extension store, and cross-origin frames may be inaccessible. It does not read form values or automatically expand collapsed content, paginate, or submit anything. Old copied parts should be recopied in the current version before verification.
 
 ## 中文速览
+
+如需分片复制没有空格的超长段落，请下载 [main 分支源码](https://github.com/dyxiguajun/page-reader/archive/refs/heads/main.zip)。它和发布包都显示 0.5.0，但发布包不含这项修复。
 
 在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，选中包含 `manifest.json` 的目录。打开目标网页后，可先读取并编辑预览，或用「读取并复制全部 Markdown」一步完成。默认完整提取；分享前可选择「隐私保护」并复核内容。
 
