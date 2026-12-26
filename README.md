@@ -1,13 +1,26 @@
-# Page Reader
+<h1 align="center">Page Reader</h1>
 
-Page Reader is a local Chrome extension that turns the current web page into editable Markdown. Preview the result, optionally mask sensitive details, then copy it to a notes app, editor, issue tracker, or AI chat.
+<p align="center">Turn a Chrome tab into editable Markdown without uploading the page.</p>
 
-![Page Reader toolbar popup](docs/screenshot.png)
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#use">How to use</a> ·
+  <a href="docs/SECURITY.md">Privacy &amp; permissions</a> ·
+  <a href="#中文速览">中文速览</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot.png" alt="Page Reader in Privacy mode with a masked email address, Markdown headings and a list in the editable preview" width="760">
+  </picture>
+  <br><sub>Popup preview on a local sample page. Privacy mode masks the contact email; Full Fidelity is the default.</sub>
+</p>
 
 - Read the main content or the whole rendered page, preserving headings, lists, links and table structure.
 - Read and copy the entire Markdown output in one click, or edit the preview first.
 - Split long captures into numbered parts and check that all parts are present and in order.
-- Runs locally on demand. No account, API key, external service, or page upload is required.
+- Run it on demand, without an account or API key.
 
 ## Install
 
