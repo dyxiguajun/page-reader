@@ -48,7 +48,7 @@ To update an existing unpacked installation, update its files in place and click
 
 Open the page you want to read and wait for it to load. Choose a scope and click **读取当前页面** to review the preview, or **读取并复制全部 Markdown** to capture and copy the selected scope immediately.
 
-**完整提取** (Full Fidelity) is the default and can include personal details, visible credentials, and full URLs. Choose **隐私保护** (Privacy) before capturing content you plan to share, then review the result. The masking rules are heuristics. The popup keeps the preview in memory only; closing it discards the preview, but the system clipboard retains anything you copied.
+**完整提取** (Full Fidelity) is the first-run default and can include personal details, visible credentials, and full URLs. The extension saves your mode, scope, translation choice and masking rules in local browser storage. Check the selected mode each time you open the popup. Choose **隐私保护** (Privacy) before capturing content you plan to share, then review the result. The masking rules are heuristics. The popup keeps the preview in memory only; closing it discards the preview, but the system clipboard retains anything you copied.
 
 The extension reads rendered content. Browser settings pages, the extension store, and cross-origin frames may be inaccessible. It does not read form values or automatically expand collapsed content, paginate, or submit anything. Old copied parts should be recopied in the current version before verification.
 
@@ -64,6 +64,12 @@ The extension reads rendered content. Browser settings pages, the extension stor
 
 如需分片复制没有空格的超长段落，请下载 [main 分支源码](https://github.com/dyxiguajun/page-reader/archive/refs/heads/main.zip)。它和发布包都显示 0.5.0，但发布包不含这项修复。
 
-在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，选中包含 `manifest.json` 的目录。打开目标网页后，可先读取并编辑预览，或用「读取并复制全部 Markdown」一步完成。默认完整提取；分享前可选择「隐私保护」并复核内容。
+在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，选中包含 `manifest.json` 的目录。打开目标网页后，可先读取并编辑预览，或用「读取并复制全部 Markdown」一步完成。首次默认完整提取。弹窗会记住上次保存的模式、范围、翻译选项和遮罩规则。分享前请确认模式并复核预览内容。
+
+### Windows 开发检查
+
+本分支在 Windows 上执行 `npm run check` 时，路径分隔符差异会让检查脚本误报 `src\settings.js`。该问题只影响开发检查。
+
+On Windows, `npm run check` in this checkout can incorrectly flag `src\settings.js` because the check compares a Windows path with `src/settings.js`. The [path normalization fix](https://github.com/dyxiguajun/page-reader/commit/fbd60dd345c91e07c4b279a5ce071bb1e2c4a641) is on a separate branch.
 
 [Development and tests](docs/DEVELOPMENT.md) · [Privacy and permissions](docs/SECURITY.md) · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Changelog](docs/CHANGELOG.md)
