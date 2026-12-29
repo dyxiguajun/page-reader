@@ -1,12 +1,24 @@
+<p align="center">
+  <img src="docs/mark.png" width="64" alt="Page Reader scan icon">
+</p>
+
 <h1 align="center">Page Reader</h1>
 
 <p align="center">Turn a Chrome tab into editable Markdown without uploading the page.</p>
 
 <p align="center">
+  <a href="manifest.json"><img src="https://img.shields.io/badge/Manifest%20V3-285DA1?style=flat&amp;logo=googlechrome&amp;logoColor=white" alt="Manifest V3"></a>
+  <a href="src/popup.js"><img src="https://img.shields.io/badge/JavaScript-364154?style=flat&amp;logo=javascript&amp;logoColor=white" alt="JavaScript"></a>
+  <a href="src/markdown.js"><img src="https://img.shields.io/badge/Markdown-364154?style=flat&amp;logo=markdown&amp;logoColor=white" alt="Markdown"></a>
+  <a href="playwright.config.js"><img src="https://img.shields.io/badge/Playwright-276849?style=flat" alt="Playwright"></a>
+</p>
+
+<p align="center">
   <a href="#install">Install</a> ·
   <a href="#use">How to use</a> ·
   <a href="docs/SECURITY.md">Privacy &amp; permissions</a> ·
-  <a href="#中文速览">中文速览</a>
+  <a href="#中文速览">中文速览</a> ·
+  <a href="#built-with">Built with</a>
 </p>
 
 <p align="center">
@@ -39,6 +51,14 @@ Open the page you want to read and wait for it to load. Choose a scope and click
 **完整提取** (Full Fidelity) is the default and can include personal details, visible credentials, and full URLs. Choose **隐私保护** (Privacy) before capturing content you plan to share, then review the result. The masking rules are heuristics. The popup keeps the preview in memory only; closing it discards the preview, but the system clipboard retains anything you copied.
 
 The extension reads rendered content. Browser settings pages, the extension store, and cross-origin frames may be inaccessible. It does not read form values or automatically expand collapsed content, paginate, or submit anything. Old copied parts should be recopied in the current version before verification.
+
+## Built with
+
+| Feature | Implementation |
+| --- | --- |
+| Capture | The [extension manifest](manifest.json) requests access on demand. The [extractor](src/extractor.js) reads the rendered page. |
+| Review | [Markdown conversion](src/markdown.js) keeps document structure. [Privacy mode](src/redact.js) masks sensitive text in the preview. |
+| Copy | [Chunking](src/chunks.js) numbers long sections and checks their order. [Browser tests](tests/) cover the popup and extraction flow. |
 
 ## 中文速览
 
