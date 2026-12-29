@@ -1,20 +1,20 @@
 import { test, expect, chromium } from '@playwright/test';
 import { resolve } from 'node:path';
-import { createHash } from 'node:crypto';
+import { extensionId } from './helpers/extension-id.js';
 import { openToolbarPopup } from './helpers/toolbar-popup.js';
 
 let context, controller;
-test.beforeAll(async () => {
+test.beforeEach(async () => {
   context = await chromium.launchPersistentContext('', {
     channel: 'chromium', headless: true, viewport: null,
     args: ['--screen-info={1280x900}', '--window-size=1280,900', `--disable-extensions-except=${resolve('.')}`, `--load-extension=${resolve('.')}`]
   });
-  const id = Array.from(createHash('sha256').update(resolve('.')).digest().subarray(0, 16), byte => String.fromCharCode(97 + (byte >> 4), 97 + (byte & 15))).join('');
+  const id = extensionId();
   controller = await context.newPage();
   await controller.goto(`chrome-extension://${id}/src/popup.html`);
   await expect(controller.locator('body')).toHaveAttribute('data-ready', 'true');
 });
-test.afterAll(async () => { await context?.close(); });
+test.afterEach(async () => { await context?.close(); });
 
 for (const theme of ['light', 'dark']) {
   test(`native toolbar popup: intrinsic size and visible actions in ${theme}`, async () => {

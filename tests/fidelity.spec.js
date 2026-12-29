@@ -1,7 +1,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { createHash } from 'node:crypto';
+import { extensionId } from './helpers/extension-id.js';
 import { extractPage } from '../src/extractor.js';
 import { redactSnapshot } from '../src/redact.js';
 import { toMarkdown } from '../src/markdown.js';
@@ -129,7 +129,7 @@ test('FF-UI: default full capture/edit/copy preserves credentials; privacy remai
 test('FF-SETTINGS: actual MV3 popup remembers preferences after reopening, without saving any page content', async () => {
   const context = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, args: [`--disable-extensions-except=${resolve('.')}`, `--load-extension=${resolve('.')}`] });
   try {
-    const id = Array.from(createHash('sha256').update(resolve('.')).digest().subarray(0, 16), byte => String.fromCharCode(97 + (byte >> 4), 97 + (byte & 15))).join('');
+    const id = extensionId();
     const url = `chrome-extension://${id}/src/popup.html`;
     let popup = await context.newPage();
     await popup.goto(url);

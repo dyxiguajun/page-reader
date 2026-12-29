@@ -3,7 +3,7 @@ import { extractPage } from '../src/extractor.js';
 import { toMarkdown } from '../src/markdown.js';
 import { redactSnapshot as redactCaptured } from '../src/redact.js';
 import { splitMarkdown } from '../src/chunks.js';
-import { createHash } from 'node:crypto';
+import { extensionId } from './helpers/extension-id.js';
 import { resolve } from 'node:path';
 const redactSnapshot = snapshot => redactCaptured(snapshot, { mode: 'privacy' });
 
@@ -88,7 +88,7 @@ test('real DOM: empty and long pages are explicit and not silently truncated', a
 test('actual loaded MV3 extension opens with minimum permissions and its popup modules', async () => {
   // Unpacked Chromium extension IDs derive from the absolute path. This avoids
   // adding a background worker solely to discover an ID in tests.
-  const id = Array.from(createHash('sha256').update(resolve('.')).digest().subarray(0, 16), byte => String.fromCharCode(97 + (byte >> 4), 97 + (byte & 15))).join('');
+  const id = extensionId();
   const popup = await context.newPage();
   const errors = [];
   popup.on('pageerror', error => errors.push(error.message));
