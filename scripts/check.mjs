@@ -21,6 +21,6 @@ for (const file of walk('src')) {
   // A deliberately narrow source guard for this small project, not a security
   // proof: prevent accidentally adding network, persistence or HTML execution.
   assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|WebSocket|eval)\s*\(|\bnew\s+Function\s*\(|document\.cookie|\b(?:localStorage|sessionStorage)\b|chrome\.(?:cookies|webRequest|debugger)|\.innerHTML\s*=/, `Unsafe API in ${file}`);
-  if (file !== 'src/settings.js') assert.doesNotMatch(source, /chrome(?:\.|\?\.)storage/, `Storage must stay in preferences module: ${file}`);
+  if (file.replaceAll('\\', '/') !== 'src/settings.js') assert.doesNotMatch(source, /chrome(?:\.|\?\.)storage/, `Storage must stay in preferences module: ${file}`);
 }
 console.log('Manifest, JavaScript syntax and local-only source guards passed.');
