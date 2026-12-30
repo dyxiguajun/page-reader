@@ -14,7 +14,7 @@ colorScheme.addEventListener('change', applyColorScheme);
 let chunks = [];
 let busy = false;
 let captureState = 'idle';
-let safeCaptureLinks = [];
+const safeCaptureLinks = new Map();
 let chunkMetadata = { id: `local-${crypto.randomUUID()}`, capturedAt: 'unknown', mode: 'full' };
 const preferenceIds = ['mode', 'scope', 'translation', 'email', 'personalId', 'phone', 'address'];
 const rules = () => ({ mode: $('mode').value, ...Object.fromEntries(['email', 'personalId', 'phone', 'address'].map(id => [id, $(id).checked])) });
@@ -38,7 +38,7 @@ function refresh() {
   preview.setAttribute('aria-busy', String(busy));
   $('capture-label').textContent = busy ? '正在读取…' : captureState === 'error' ? '重试读取页面' : captureState === 'idle' ? '读取当前页面' : '重新读取页面';
   $('capture-copy').disabled = busy;
-  chunks = splitMarkdown(preview.value);
+  chunks = Object.freeze(splitMarkdown(preview.value));
   const prior = $('chunk').selectedIndex;
   $('chunk').replaceChildren(...chunks.map((chunk, index) => {
     const option = document.createElement('option');
@@ -60,7 +60,7 @@ function refresh() {
   $('stats').textContent = `${preview.value.length.toLocaleString()} 字符 · ${chunks.length} 分片${oversized ? ' · 超长整行保留，请检查长度' : ''}`;
   const audit = protectDraft(preview.value, rules());
   showLinks(audit.links.map(link => {
-    const captured = safeCaptureLinks.find(item => item.href && item.href === link.href);
+    const captured = safeCaptureLinks.get(link.href);
     return captured ? { ...link, label: protectDraft(captured.label, rules()).text, sourceDomain: captured.sourceDomain, targetDomain: captured.targetDomain, unwrapped: captured.unwrapped, status: captured.unwrapped && link.status === 'intact' ? 'unwrapped' : link.status } : link;
   }));
 }
@@ -106,7 +106,7 @@ async function capturePage(copyAll = false) {
   preview.disabled = true;
   // Clear previous content so a failed capture can never look like a fresh one.
   preview.value = '';
-  safeCaptureLinks = [];
+  safeCaptureLinks.clear();
   $('parts').value = '';
   $('parts-result').textContent = '';
   delete $('parts-result').dataset.tone;
@@ -127,7 +127,9 @@ async function capturePage(copyAll = false) {
     // A final text-level pass also covers visible URLs outside anchor elements.
     preview.value = protectDraft(preview.value, rules()).text;
     captureState = snapshot.blocks.length ? 'captured' : 'empty';
-    safeCaptureLinks = output.snapshot.links;
+    for (const link of output.snapshot.links) {
+      if (link.href && !safeCaptureLinks.has(link.href)) safeCaptureLinks.set(link.href, link);
+    }
     chunkMetadata = { id: `local-${crypto.randomUUID()}`, capturedAt: snapshot.capturedAt, mode: $('mode').value };
     // The current-mode preview stays in memory only; snapshots never persist.
     const d = snapshot.diagnostics;
@@ -199,7 +201,7 @@ $('redact').addEventListener('click', () => {
 $('clear').addEventListener('click', () => {
   captureState = 'idle';
   preview.value = '';
-  safeCaptureLinks = [];
+  safeCaptureLinks.clear();
   $('parts').value = '';
   $('parts-result').textContent = '';
   delete $('parts-result').dataset.tone;

@@ -234,3 +234,18 @@ test('PERF-01: long non-email tokens do not cause quadratic email scanning', () 
   assert.ok(output.text.includes('[超长邮箱候选已遮盖]'));
   assert.ok(Date.now() - start < 1000);
 });
+
+
+test('repeated copies keep partial headings local to each revision', () => {
+  const source = ['# Main\n## ', 'First', ' heading\nBody\n', '#### ', 'End\n', 'tail'];
+  for (const chunks of [source, Object.freeze([...source])]) {
+    const copies = chunks.map((_, i) => chunkForCopy(chunks, i));
+    assert.equal(verifyParts(copies).text, chunks.join(''));
+    const labels = copies.map(copy => /context_only: (.*?)（/.exec(copy)[1]);
+    assert.deepEqual(labels, ['快照起始', 'Main', 'First', 'First heading', 'First heading', 'End']);
+  }
+  const before = chunkForCopy(source, 1);
+  source[0] = '# Edited\n';
+  assert.notEqual(chunkForCopy(source, 1), before);
+  assert.match(chunkForCopy(source, 1), /context_only: Edited/);
+});

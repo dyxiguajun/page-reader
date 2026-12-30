@@ -41,11 +41,41 @@ export function checksum(text) {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
+// The popup freezes each revision. Do not cache caller-owned mutable arrays.
+const revisions = new WeakMap();
+function revisionFor(chunks) {
+  const cached = revisions.get(chunks);
+  if (cached) return cached;
+  const text = chunks.join('');
+  const headings = text.matchAll(/^#{1,6} (.+)$/gm);
+  const contexts = [];
+  let next = headings.next().value;
+  let offset = 0;
+  let current = '快照起始';
+  for (const chunk of chunks) {
+    // A heading may span two chunks. Only expose text from previous parts.
+    while (next && next.index + next[0].length - next[1].length < offset) {
+      current = next[1].slice(0, 100);
+      const end = next.index + next[0].length;
+      if (end > offset) {
+        current = next[1].slice(0, Math.min(100, next[1].length - (end - offset)));
+        break;
+      }
+      next = headings.next().value;
+    }
+    contexts.push(current);
+    offset += chunk.length;
+  }
+  const revision = { checksum: checksum(text), contexts };
+  if (Object.isFrozen(chunks)) revisions.set(chunks, revision);
+  return revision;
+}
+
 export function chunkForCopy(chunks, index, metadata = {}) {
   if (!chunks[index]) throw new Error('Invalid chunk index');
-  const headings = Array.from(chunks.slice(0, index).join('').matchAll(/^#{1,6} (.+)$/gm));
-  const context = (headings.at(-1)?.[1] || '快照起始').replace(/[\r\n]/g, ' ').slice(0, 100);
-  return `网页快照分片 ${index + 1}/${chunks.length}\n-----BEGIN PAGE READER SNAPSHOT PART-----\nsnapshot_id: ${metadata.id || 'local-unspecified'}\nrevision_checksum: ${checksum(chunks.join(''))}\npart: ${index + 1}/${chunks.length}\npart_checksum: ${checksum(chunks[index])}\nsource_captured_at: ${metadata.capturedAt || 'unknown'}\ncontext_only: ${context}（仅上下文，表头可能位于前片）\nprivacy_mode: ${metadata.mode === 'privacy' ? 'safe-share' : 'full-fidelity'}\n-----BEGIN BODY-----\n${chunks[index]}\n-----END PAGE READER SNAPSHOT PART-----`;
+  const revision = revisionFor(chunks);
+  const context = revision.contexts[index];
+  return `网页快照分片 ${index + 1}/${chunks.length}\n-----BEGIN PAGE READER SNAPSHOT PART-----\nsnapshot_id: ${metadata.id || 'local-unspecified'}\nrevision_checksum: ${revision.checksum}\npart: ${index + 1}/${chunks.length}\npart_checksum: ${checksum(chunks[index])}\nsource_captured_at: ${metadata.capturedAt || 'unknown'}\ncontext_only: ${context}（仅上下文，表头可能位于前片）\nprivacy_mode: ${metadata.mode === 'privacy' ? 'safe-share' : 'full-fidelity'}\n-----BEGIN BODY-----\n${chunks[index]}\n-----END PAGE READER SNAPSHOT PART-----`;
 }
 
 export function verifyParts(copies) {
