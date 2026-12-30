@@ -103,12 +103,17 @@ export function verifyParts(copies) {
   if (indexes.size !== parts.length) errors.push('有重复分片');
   const missing = Array.from({ length: first.total }, (_, index) => index + 1).filter(index => !indexes.has(index));
   if (missing.length) errors.push(`缺少分片：${missing.join('、')}`);
-  if (parts.some((part, index) => part.index !== index + 1)) errors.push('分片乱序或编号越界，请按 1→N 顺序粘贴');
+  if (parts.some((part, index) => part.index !== index + 1 || part.index > part.total)) errors.push('分片乱序或编号越界，请按 1→N 顺序粘贴');
   const text = parts.map(part => part.body).join('');
   if (!missing.length && checksum(text) !== first.fields.revision_checksum) errors.push('整份快照校验失败');
   return { text: errors.length ? null : text, errors };
 }
 
 export function parsePastedParts(text) {
-  return String(text).match(/-----BEGIN PAGE READER SNAPSHOT PART-----[\s\S]*?\n-----END PAGE READER SNAPSHOT PART-----/g) || [];
+  // Clipboard applications on Windows may convert the complete LF envelope
+  // to CRLF. Preserve unmodified bodies when the envelope already uses LF.
+  const pasted = String(text);
+  const normalized = pasted.includes('-----BEGIN PAGE READER SNAPSHOT PART-----\r\n')
+    ? pasted.replaceAll('\r\n', '\n') : pasted;
+  return normalized.match(/-----BEGIN PAGE READER SNAPSHOT PART-----[\s\S]*?\n-----END PAGE READER SNAPSHOT PART-----/g) || [];
 }

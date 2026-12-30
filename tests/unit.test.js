@@ -249,3 +249,16 @@ test('repeated copies keep partial headings local to each revision', () => {
   assert.notEqual(chunkForCopy(source, 1), before);
   assert.match(chunkForCopy(source, 1), /context_only: Edited/);
 });
+
+
+test('pasted Windows line endings preserve LF snapshot content', () => {
+  const parts = Object.freeze(['# Title\n', 'Hello\nWorld\n']);
+  const input = parts.map((_, i) => chunkForCopy(parts, i)).join('\n\n').replaceAll('\n', '\r\n');
+  assert.deepEqual(verifyParts(parsePastedParts(input)), { text: parts.join(''), errors: [] });
+});
+
+test('sequential parts beyond the declared total are invalid', () => {
+  const parts = ['one', 'two'];
+  const copies = parts.map((_, i) => chunkForCopy(parts, i).replace(`part: ${i+1}/2`, `part: ${i+1}/1`));
+  assert.equal(verifyParts(copies).text, null);
+});
